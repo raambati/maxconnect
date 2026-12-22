@@ -1,0 +1,378 @@
+Issue Id,Issue Type,Summary,Description,Parent Id,Priority,Labels,Original Estimate,Custom: Proposed owner,Custom: Depends on
+E1,Epic,Phase 3 - Rules and data readiness,Phase 3 dynamic movement: Rules and data readiness,,Medium,phase3,,,
+E2,Epic,Phase 3 - Live demand feed,Phase 3 dynamic movement: Live demand feed,,Medium,phase3,,,
+E3,Epic,Phase 3 - CCP integration and API,Phase 3 dynamic movement: CCP integration and API,,Medium,phase3,,,
+E4,Epic,Phase 3 - Safeguards and override,Phase 3 dynamic movement: Safeguards and override,,Medium,phase3,,,
+E5,Epic,Phase 3 - Outcome recording and return,Phase 3 dynamic movement: Outcome recording and return,,Medium,phase3,,,
+E6,Epic,Phase 3 - Console changes,Phase 3 dynamic movement: Console changes,,Medium,phase3,,,
+E7,Epic,Phase 3 - Environments and testing,Phase 3 dynamic movement: Environments and testing,,Medium,phase3,,,
+E8,Epic,Phase 3 - Operations readiness,Phase 3 dynamic movement: Operations readiness,,Medium,phase3,,,
+E9,Epic,Phase 3 - Pilot 3A - assisted,Phase 3 dynamic movement: Pilot 3A - assisted,,Medium,phase3,,,
+E10,Epic,Phase 3 - Pilot 3B - controlled,Phase 3 dynamic movement: Pilot 3B - controlled,,Medium,phase3,,,
+E11,Epic,Phase 3 - 3C - automatic,Phase 3 dynamic movement: 3C - automatic,,Medium,phase3,,,
+1.1,Task,Corrected CX Rules Matrix from Daryll,"Review all yellow fields: journey stage (Exiting vs Existing), onboarding dates, vulnerability values so no live queue scores 0 by accident.
+
+Acceptance criteria: Signed-off matrix; 0 live queues with a missing tier; every zero vulnerability is either changed or explicitly approved.
+
+Proposed owner: Daryll
+Depends on: none",E1,High,phase3 stage-3.0,3d,Daryll,
+1.2,Task,Tiers for six untiered queues,"Coventry and Warwickshire (Tel, VM), Independent Guidance Line (Tel, VM), NewLife_Tel, RainyDayTrust_Tel.
+
+Acceptance criteria: 6 of 6 queues have vulnerability, SLA, client value, journey stage and daily cap.
+
+Proposed owner: Daryll
+Depends on: none",E1,High,phase3 stage-3.0,1d,Daryll,
+1.3,Task,Decide day and month modifier combination rule,"Lowest of the two (matrix) or month overrides day (Framework v2 note).
+
+Acceptance criteria: Decision recorded in the rules document; MODIFIER_COMBINE set to match in dev and UAT.
+
+Proposed owner: Daryll
+Depends on: none",E1,High,phase3 stage-3.0,0d 4h,Daryll,
+1.4,Task,Replace interim daily caps,"Agree final daily caps for every scored queue.
+
+Acceptance criteria: 100% of scored queues have a non-interim daily cap.
+
+Proposed owner: Daryll
+Depends on: 1.1",E1,High,phase3 stage-3.0,2d,Daryll,1.1
+1.5,Task,Reload config and rerun priority_calc,"Load corrected matrix into queue-priority-config, run priority_calc in dev then UAT.
+
+Acceptance criteria: Processed = loaded = written, 0 failed; 5 sampled scores match Daryll's matrix.
+
+Proposed owner: Rajesh
+Depends on: 1.1,1.2,1.4",E1,High,phase3 stage-3.0,1d,Rajesh,"1.1,1.2,1.4"
+1.6,Task,Define minimum staffing basis and percentage,"Assigned, rostered today or available now; and the percentage per team.
+
+Acceptance criteria: Written definition agreed by Daryll and Gemma for every home team.
+
+Proposed owner: Daryll
+Depends on: none",E1,High,phase3 stage-3.0,1d,Daryll,
+1.7,Task,Handle zero-score queues in supply_calc,"Decide whether a zero-score queue is excluded or ranked last; implement and test.
+
+Acceptance criteria: New test case passes: a zero-score queue never outranks a scored queue and is never silently dropped.
+
+Proposed owner: Rajesh
+Depends on: 1.1",E1,Medium,phase3 stage-3.0,1d,Rajesh,1.1
+1.8,Task,Mandatory-queue test in AWS,"Run a Mandatory Priority case (vulnerability 40+) against the deployed Lambda.
+
+Acceptance criteria: Case added to the logged suite; passes in AWS; shown in the Decision Log.
+
+Proposed owner: Rajesh
+Depends on: none",E1,Medium,phase3 stage-3.0,0d 4h,Rajesh,
+2.1,Task,Decide event source for contact entered queue,"Choose the Connect event stream or equivalent that marks a contact entering a queue.
+
+Acceptance criteria: Decision note agreed with Andrew; covers every instance in scope.
+
+Proposed owner: Andrew
+Depends on: none",E2,High,phase3 stage-3.0,2d,Andrew,
+2.2,Task,Build live demand counter writer,"Atomic ADD into demand-counters for day and month, UK time, with TTL.
+
+Acceptance criteria: On 3 test queues for one full day, counts are within 2% of Connect reports (tolerance to be confirmed).
+
+Proposed owner: Rajesh
+Depends on: 2.1",E2,High,phase3 stage-3.0,5d,Rajesh,2.1
+2.3,Task,Month-to-date starting counts,"Backfill current month counts so MTD is correct from day one.
+
+Acceptance criteria: MTD counts for all scored queues match Connect reports at load time.
+
+Proposed owner: Rajesh
+Depends on: 2.2",E2,Medium,phase3 stage-3.0,2d,Rajesh,2.2
+2.4,Task,Reconcile counters against Connect reports,"Daily check of counters against historical metrics.
+
+Acceptance criteria: Reconciliation report for 5 working days with all differences explained.
+
+Proposed owner: Gemma
+Depends on: 2.2",E2,Medium,phase3 stage-3.0,2d,Gemma,2.2
+2.5,Task,Pipeline for demand feed,"Terraform for the feed, IAM and KMS.
+
+Acceptance criteria: Deployed to dev and UAT through the pipeline with no manual steps.
+
+Proposed owner: Mike
+Depends on: 2.2",E2,Medium,phase3 stage-3.0,2d,Mike,2.2
+3.1,Task,API contract design,"Request and response shape, errors, versioning.
+
+Acceptance criteria: Contract reviewed and approved by Andrew and Rajesh; documented.
+
+Proposed owner: Andrew
+Depends on: none",E3,High,phase3 stage-3.0,3d,Andrew,
+3.2,Task,Authentication and authorisation on the availability API,"Callers proven; identity and destinations from trusted configuration only.
+
+Acceptance criteria: Unauthenticated and spoofed requests rejected in 100% of the negative tests.
+
+Proposed owner: Andrew
+Depends on: 3.1",E3,High,phase3 stage-3.0,4d,Andrew,3.1
+3.3,Task,Duplicate request protection,"Idempotency so one availability event yields one decision.
+
+Acceptance criteria: Replaying the same request 10 times writes one decision.
+
+Proposed owner: Andrew
+Depends on: 3.1",E3,High,phase3 stage-3.0,2d,Andrew,3.1
+3.4,Task,Custom CCP change,"CCP calls the API when the agent becomes available and loads the returned instance.
+
+Acceptance criteria: Pilot agent in UAT is moved and loaded onto the target instance in 5 of 5 attempts.
+
+Proposed owner: Andrew
+Depends on: 3.1,3.2",E3,High,phase3 stage-3.0,8d,Andrew,"3.1,3.2"
+3.5,Task,Trusted configuration for identity and destination URLs,"Agent identity and instance URLs held in configuration, not taken from the browser.
+
+Acceptance criteria: No request field can change the destination; verified by negative test.
+
+Proposed owner: Andrew
+Depends on: 3.1",E3,Medium,phase3 stage-3.0,3d,Andrew,3.1
+3.6,Task,Put supply_calc behind the API in UAT,"Wire the Phase 2 engine to the new API.
+
+Acceptance criteria: End-to-end call from the CCP returns a decision and writes the log row.
+
+Proposed owner: Rajesh
+Depends on: 3.1",E3,High,phase3 stage-3.0,2d,Rajesh,3.1
+3.7,Task,Decision latency test,"Measure end to end time for a decision.
+
+Acceptance criteria: Median and 95th percentile recorded over 100 requests and agreed against a target set with Ops.
+
+Proposed owner: Rajesh
+Depends on: 3.6",E3,Medium,phase3 stage-3.0,2d,Rajesh,3.6
+4.1,Task,Define cooldown values,"Separate values for routine and Mandatory Priority moves.
+
+Acceptance criteria: Values agreed in writing by Daryll.
+
+Proposed owner: Daryll
+Depends on: none",E4,High,phase3 stage-3.0,1d,Daryll,
+4.2,Task,Build cooldown,"Block repeat moves within the agreed period.
+
+Acceptance criteria: Test: a second move inside the period returns REMAIN with a stated reason.
+
+Proposed owner: Rajesh
+Depends on: 4.1",E4,High,phase3 stage-3.0,3d,Rajesh,4.1
+4.3,Task,Build movement frequency limits,"Maximum moves per agent per shift and per team per hour.
+
+Acceptance criteria: Test: the limit plus one returns REMAIN with a stated reason.
+
+Proposed owner: Rajesh
+Depends on: 4.1",E4,Medium,phase3 stage-3.0,2d,Rajesh,4.1
+4.4,Task,Build sustained demand check,"Pressure must persist across more than one reading for routine moves.
+
+Acceptance criteria: Test: a single-reading spike returns REMAIN; two readings return MOVE.
+
+Proposed owner: Rajesh
+Depends on: 4.1",E4,Medium,phase3 stage-3.0,3d,Rajesh,4.1
+4.5,Task,Build destination stability,"Avoid flipping between destinations.
+
+Acceptance criteria: Test: alternating pressure does not change the target within the stability period.
+
+Proposed owner: Rajesh
+Depends on: 4.1",E4,Low,phase3 stage-3.0,2d,Rajesh,4.1
+4.6,Task,Minimum staffing floor and live available count,"Count available agents in the home team at decision time and block moves below the floor.
+
+Acceptance criteria: Test: move blocked when the team would drop below the floor; allowed above it.
+
+Proposed owner: Rajesh
+Depends on: 1.6",E4,High,phase3 stage-3.0,4d,Rajesh,1.6
+4.7,Task,"Manual override, kill switch and per-service flags","Supervisor stop or reverse; global switch back to shadow; flag per service.
+
+Acceptance criteria: Kill switch returns the system to shadow within 1 minute; verified in UAT.
+
+Proposed owner: Andrew
+Depends on: 3.1",E4,High,phase3 stage-3.0,4d,Andrew,3.1
+4.8,Task,Stale agent-state guard and freshness limit,"Measure real snapshot refresh, set the limit, reject old agent state.
+
+Acceptance criteria: Limit agreed with Gemma; test: state older than the limit returns REMAIN.
+
+Proposed owner: Rajesh
+Depends on: none",E4,Medium,phase3 stage-3.0,3d,Rajesh,
+4.9,Task,Channel classification,"Read the real channel for each queue; voice only.
+
+Acceptance criteria: 0 non-voice queues pass the voice filter in the test set.
+
+Proposed owner: Rajesh
+Depends on: none",E4,Medium,phase3 stage-3.0,2d,Rajesh,
+4.10,Task,"Voicemail, outbound and per-agent opt-out","Define scope and build the exclusion.
+
+Acceptance criteria: Agents flagged as excluded are never moved in test; rules agreed by Daryll and Gemma.
+
+Proposed owner: Daryll
+Depends on: none",E4,Medium,phase3 stage-3.0,1d,Daryll,
+4.11,Task,"Build voicemail, outbound and opt-out exclusion","Implement the rule from 4.10.
+
+Acceptance criteria: Test cases pass for each exclusion type.
+
+Proposed owner: Rajesh
+Depends on: 4.10",E4,Medium,phase3 stage-3.0,3d,Rajesh,4.10
+5.1,Task,Define return rule,"When an agent goes home and the maximum time away.
+
+Acceptance criteria: Rule agreed in writing by Operations and Daryll.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: none",E5,High,phase3 stage-3.0,1d,Operations (Igors/Naomi),
+5.2,Task,Record movement outcome,"Decision log shows moved, declined or failed, with timestamps.
+
+Acceptance criteria: 100% of moves in UAT have an outcome row.
+
+Proposed owner: Rajesh
+Depends on: 3.4",E5,High,phase3 stage-3.0,3d,Rajesh,3.4
+5.3,Task,Build return-home logic,"Return the agent when the rule in 5.1 is met.
+
+Acceptance criteria: In UAT, 10 of 10 test moves return home within the agreed time.
+
+Proposed owner: Rajesh
+Depends on: 5.1,5.2",E5,High,phase3 stage-3.0,4d,Rajesh,"5.1,5.2"
+5.4,Task,Rules as versioned configuration,"Hold rules as versioned structured config instead of code.
+
+Acceptance criteria: Rule change published and rolled back without a code deployment.
+
+Proposed owner: Andrew
+Depends on: 1.3,4.1",E5,Low,phase3 stage-3.0,8d,Andrew,"1.3,4.1"
+6.1,Task,Readable demand working in the Decision Log,"Replace raw JSON demand block with a table.
+
+Acceptance criteria: Gemma can read caps, calls and modifiers without opening raw data.
+
+Proposed owner: Jacob
+Depends on: none",E6,Medium,phase3 stage-3.0,3d,Jacob,
+6.2,Task,Show movement outcome and return in the Decision Log,"New columns and filters for moved, declined, failed.
+
+Acceptance criteria: Filter works on 100% of outcome types.
+
+Proposed owner: Jacob
+Depends on: 5.2",E6,High,phase3 stage-3.0,3d,Jacob,5.2
+6.3,Task,Supervisor confirmation screen,"Show the recommendation and let a supervisor confirm or decline.
+
+Acceptance criteria: Confirm and decline both recorded in the log in UAT tests.
+
+Proposed owner: Jacob
+Depends on: 3.1",E6,High,phase3 stage-3.0,6d,Jacob,3.1
+6.4,Task,Override and kill switch control,"Controls in the Console for 4.7.
+
+Acceptance criteria: Switch visible only to named roles; action recorded.
+
+Proposed owner: Jacob
+Depends on: 4.7",E6,High,phase3 stage-3.0,3d,Jacob,4.7
+6.5,Task,REMAIN reasons summary,"Count of REMAIN reasons over a chosen period.
+
+Acceptance criteria: Summary matches log counts for a sample day.
+
+Proposed owner: Jacob
+Depends on: none",E6,Low,phase3 stage-3.0,2d,Jacob,
+7.1,Task,Create Phase 2 and 3 objects in UAT,"Tables, Lambdas, roles, KMS, ALB target through the pipeline.
+
+Acceptance criteria: Pipeline run green; every object in the push list exists in UAT.
+
+Proposed owner: Mike
+Depends on: none",E7,High,phase3 stage-3.0,5d,Mike,
+7.2,Task,Dev to UAT config sync,"Run sync_tables.py for the config tables.
+
+Acceptance criteria: Row counts match the source minus test rows; priority_calc processes 87 or more.
+
+Proposed owner: Rajesh
+Depends on: 7.1,1.5",E7,High,phase3 stage-3.0,1d,Rajesh,"7.1,1.5"
+7.3,Task,Prod to UAT first load and live replication,"First load then DynamoDB stream and consumer.
+
+Acceptance criteria: UAT agent-state and queue-state within 60 seconds of Prod for 24 hours.
+
+Proposed owner: Mike
+Depends on: 7.1",E7,High,phase3 stage-3.0,4d,Mike,7.1
+7.4,Task,Information Security approval for live replication,"Extend the exception to continuous replication.
+
+Acceptance criteria: Written approval on file before replication is switched on.
+
+Proposed owner: Rajesh
+Depends on: none",E7,High,phase3 stage-3.0,2d,Rajesh,
+7.5,Task,Phase 3 test plan and automated suite,"Cases for move, return, safeguards, override, failures.
+
+Acceptance criteria: Plan approved by Gemma; suite runs end to end with results logged.
+
+Proposed owner: Gemma
+Depends on: none",E7,High,phase3 stage-3.0,5d,Gemma,
+7.6,Task,UAT suite adapted for stream-fed tables,"Use scenario overrides so seeded rows are not overwritten.
+
+Acceptance criteria: All 19 existing cases pass in UAT.
+
+Proposed owner: Rajesh
+Depends on: 7.3",E7,Medium,phase3 stage-3.0,2d,Rajesh,7.3
+7.7,Task,Review a period of real-data decisions,"Gemma reviews recommendations on real UAT data.
+
+Acceptance criteria: Two weeks reviewed; share judged sensible reported; issues logged.
+
+Proposed owner: Gemma
+Depends on: 7.3",E7,High,phase3 stage-3.0,5d,Gemma,7.3
+8.1,Task,Select pilot services and agents,"Choose services and a small named group.
+
+Acceptance criteria: Named list approved by Operations.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: none",E8,High,phase3 stage-3.0,1d,Operations (Igors/Naomi),
+8.2,Task,Train pilot agents and assign routing profiles,"Agents trained and assigned on the extra instances.
+
+Acceptance criteria: 100% of pilot agents trained and assigned.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: 8.1",E8,High,phase3 stage-3.0,5d,Operations (Igors/Naomi),8.1
+8.3,Task,CRM access for pilot agents,"Access on the destination instances.
+
+Acceptance criteria: 100% of pilot agents can open the CRM on the target.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: 8.1",E8,High,phase3 stage-3.0,3d,Operations (Igors/Naomi),8.1
+8.4,Task,Whisper decision,"Decide whether agents hear the queue name.
+
+Acceptance criteria: Decision recorded for each pilot service.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: 8.1",E8,Medium,phase3 stage-3.0,1d,Operations (Igors/Naomi),8.1
+8.5,Task,Supervisor runbook and communications,"What a supervisor does, who to call, how to stop.
+
+Acceptance criteria: Runbook issued; supervisors briefed.
+
+Proposed owner: Gemma
+Depends on: 4.7",E8,Medium,phase3 stage-3.0,3d,Gemma,4.7
+8.6,Task,Scope and acceptance criteria sign-off,"Agree acceptance criteria for moving beyond shadow (ticket 70136).
+
+Acceptance criteria: Signed by Rajesh, Daryll and Gemma.
+
+Proposed owner: Rajesh
+Depends on: none",E8,High,phase3 stage-3.0,2d,Rajesh,
+9.1,Task,3A pilot plan,"Services, agents, supervisors, measures, review dates.
+
+Acceptance criteria: Plan approved by Operations and Gemma.
+
+Proposed owner: Rajesh
+Depends on: 8.1,8.6",E9,High,phase3 stage-3A,2d,Rajesh,"8.1,8.6"
+9.2,Task,Run 3A pilot,"Recommendations shown; supervisor acts; daily review.
+
+Acceptance criteria: Agreed number of weeks run; daily review notes kept.
+
+Proposed owner: Gemma
+Depends on: 9.1,7.7,4.7",E9,High,phase3 stage-3A,10d,Gemma,"9.1,7.7,4.7"
+9.3,Task,3A exit report,"Measures against exit criteria.
+
+Acceptance criteria: Report issued; decision to proceed recorded.
+
+Proposed owner: Rajesh
+Depends on: 9.2",E9,High,phase3 stage-3A,2d,Rajesh,9.2
+10.1,Task,Enable confirm-and-move for pilot agents,"Console moves the agent after confirmation.
+
+Acceptance criteria: Pilot agents moved on confirmation in 100% of accepted recommendations.
+
+Proposed owner: Andrew
+Depends on: 9.3,3.4,6.3",E10,High,phase3 stage-3B,3d,Andrew,"9.3,3.4,6.3"
+10.2,Task,Run 3B pilot,"Controlled movement with outcome and return recorded.
+
+Acceptance criteria: Agreed number of weeks; 0 unexplained moves; every move has an outcome and a return.
+
+Proposed owner: Gemma
+Depends on: 10.1,5.3",E10,High,phase3 stage-3B,10d,Gemma,"10.1,5.3"
+10.3,Task,3B exit report,"Measures against exit criteria.
+
+Acceptance criteria: Report issued; Operations approve widening or stop.
+
+Proposed owner: Rajesh
+Depends on: 10.2",E10,High,phase3 stage-3B,2d,Rajesh,10.2
+11.1,Task,Feature flags per service for automatic mode,"Switch automatic movement on or off per service.
+
+Acceptance criteria: Flag change takes effect in under 1 minute; audited.
+
+Proposed owner: Andrew
+Depends on: 10.3",E11,Medium,phase3 stage-3C,3d,Andrew,10.3
+11.2,Task,Go-live sign-off for automatic movement,"Operations and Information Security sign-off.
+
+Acceptance criteria: Signed approval on file.
+
+Proposed owner: Operations (Igors/Naomi)
+Depends on: 10.3",E11,Medium,phase3 stage-3C,2d,Operations (Igors/Naomi),10.3
